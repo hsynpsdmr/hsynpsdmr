@@ -127,15 +127,15 @@
       ]
     },
     {
-      "id": "mandira",
-      "name": "mandiraOtomasyonu",
-      "url": "https://github.com/hsynpsdmr/mandiraOtomasyonu",
-      "description": "Desktop dairy farm management and order tracking automation system.",
-      "language": "C#",
+      "id": "orionplus",
+      "name": "OrionPlus",
+      "url": "https://app.orionplus.com.tr/",
+      "description": "Cloud ERP platform for retail & business operations (web & mobile).",
+      "language": "TypeScript",
       "tags": [
-        "C#",
-        "MsSQL",
-        "Desktop"
+        "ERP",
+        "Next.js",
+        "Mobile"
       ]
     }
   ],

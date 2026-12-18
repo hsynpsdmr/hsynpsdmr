@@ -16,9 +16,9 @@ if (!token) {
 const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
 const username = config.username;
 
-const query = `
-query($login: String!) {
-  user(login: $login) {
+// Account fields. Repo names are deliberately never requested, so private repo
+// names can never end up in github.json, the logs or any SVG.
+const accountFields = (repoPrivacy) => `
     login
     followers {
       totalCount
@@ -39,10 +39,13 @@ query($login: String!) {
         }
       }
     }
-    repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC, orderBy: { field: UPDATED_AT, direction: DESC }) {
+    repositories(first: 100, after: $after, ownerAffiliations: OWNER, isFork: false${repoPrivacy}, orderBy: { field: UPDATED_AT, direction: DESC }) {
       totalCount
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
       nodes {
-        name
         stargazerCount
         languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
           edges {
@@ -53,42 +56,96 @@ query($login: String!) {
           }
         }
       }
-    }
+    }`;
+
+// Used with a personal access token (PROFILE_STATS_TOKEN): viewer is the token
+// owner, so private contributions and private owned repos are included.
+const viewerQuery = (repoPrivacy) => `
+query($after: String) {
+  viewer {${accountFields(repoPrivacy)}
   }
 }
 `;
 
-const res = await fetch("https://api.github.com/graphql", {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${token}`,
-    "Content-Type": "application/json",
-    "User-Agent": `${username}-profile-cards`,
-  },
-  body: JSON.stringify({ query, variables: { login: username } }),
-});
+// Used with the default Actions GITHUB_TOKEN (public data only).
+const userQuery = `
+query($login: String!, $after: String) {
+  user(login: $login) {${accountFields(", privacy: PUBLIC")}
+  }
+}
+`;
 
-if (!res.ok) {
+async function graphql(query, variables) {
+  const res = await fetch("https://api.github.com/graphql", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      "User-Agent": `${username}-profile-cards`,
+    },
+    body: JSON.stringify({ query, variables }),
+  });
   const txt = await res.text();
-  throw new Error(`GitHub GraphQL error ${res.status}: ${txt}`);
+  let json = null;
+  try {
+    json = JSON.parse(txt);
+  } catch {
+    json = null;
+  }
+  return { ok: res.ok, status: res.status, json, txt };
 }
 
-const json = await res.json();
-if (json.errors) {
-  throw new Error(`GitHub GraphQL errors: ${JSON.stringify(json.errors)}`);
+// Decide whether the token belongs to the profile owner (a user PAT).
+let mode = "public";
+let repoPrivacy = ", privacy: PUBLIC";
+{
+  const probe = await graphql(`query { viewer { login } }`, {});
+  const viewerLogin = probe.json?.data?.viewer?.login;
+  if (viewerLogin && viewerLogin.toLowerCase() === username.toLowerCase()) {
+    mode = "private";
+    repoPrivacy = ""; // public + private owned repos
+    console.log("Authenticated as the profile owner; including private contributions and private repos (counts only).");
+  } else if (viewerLogin) {
+    console.log("Token belongs to a different account; using public data only.");
+  } else {
+    console.log("Viewer is not available for this token (default Actions token); using public data only.");
+  }
 }
 
-const user = json.data?.user;
-if (!user) {
-  throw new Error(`User "${username}" not found.`);
+async function fetchPage(after) {
+  if (mode === "private") {
+    const r = await graphql(viewerQuery(repoPrivacy), { after });
+    if (r.ok && r.json?.data?.viewer && !r.json.errors) return r.json.data.viewer;
+    console.log("Private query failed; falling back to public data only.");
+    mode = "public";
+  }
+  const r = await graphql(userQuery, { login: username, after });
+  if (!r.ok) throw new Error(`GitHub GraphQL error ${r.status}: ${r.txt}`);
+  if (r.json?.errors) throw new Error(`GitHub GraphQL errors: ${JSON.stringify(r.json.errors)}`);
+  const user = r.json?.data?.user;
+  if (!user) throw new Error(`User "${username}" not found.`);
+  return user;
 }
 
-const cc = user.contributionsCollection;
+const first = await fetchPage(null);
+const account = first;
+const repoNodes = [...(first.repositories.nodes || [])];
+let repoTotal = first.repositories.totalCount || 0;
+let pageInfo = first.repositories.pageInfo;
+let guard = 0;
+while (pageInfo?.hasNextPage && guard < 20) {
+  const next = await fetchPage(pageInfo.endCursor);
+  repoNodes.push(...(next.repositories.nodes || []));
+  pageInfo = next.repositories.pageInfo;
+  guard++;
+}
+
+const cc = account.contributionsCollection;
 const cal = cc.contributionCalendar;
 
 let stars = 0;
 const langMap = new Map();
-for (const repo of user.repositories.nodes || []) {
+for (const repo of repoNodes) {
   stars += repo.stargazerCount || 0;
   for (const edge of repo.languages?.edges || []) {
     const name = edge.node?.name;
@@ -124,14 +181,14 @@ const weeks = (cal.weeks || []).map((w) =>
 
 const payload = {
   fetchedAt: new Date().toISOString(),
-  username: user.login,
+  username: account.login,
   stats: {
     commits: (cc.totalCommitContributions || 0) + (cc.restrictedContributionsCount || 0),
     prs: cc.totalPullRequestContributions || 0,
     issues: cc.totalIssueContributions || 0,
     stars,
-    repos: user.repositories.totalCount || 0,
-    followers: user.followers?.totalCount || 0,
+    repos: repoTotal || repoNodes.length,
+    followers: account.followers?.totalCount || 0,
   },
   languages,
   calendar: {
@@ -142,4 +199,4 @@ const payload = {
 
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(outPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
-console.log(`Saved live GitHub data for ${username} to ${outPath}`);
+console.log(`Saved live GitHub data for ${account.login} to ${outPath} (mode=${mode}, repos=${payload.stats.repos})`);
