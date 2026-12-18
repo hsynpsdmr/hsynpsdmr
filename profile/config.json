@@ -54,7 +54,7 @@
     },
     {
       "name": "Java",
-      "slug": "siOpenjdk"
+      "slug": "customJava"
     },
     {
       "name": "Android",

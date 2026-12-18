@@ -84,11 +84,67 @@ const PIXEL_FONT = {
 
 // Custom SVG paths (24x24 viewBox) for icons missing from simple-icons
 const CUSTOM_ICONS = {
+  customJava:
+    "M8.9 1.2c1.3 1.7.3 3-.6 4-.6.7-.5 1.4.2 2.2-.2-1 .3-1.6.9-2.3 1-1.2 1.2-2.6-.5-3.9zM12.4.4c1.6 2 .4 3.6-.7 4.8-.8.8-.7 1.7.2 2.6-.3-1.2.3-1.9 1-2.7 1.2-1.4 1.4-3.1-.5-4.7zM4.3 10.3h13.2c.2 0 .3.1.3.3 0 3.6-1.2 6.6-4.1 7.4H8.1c-2.9-.8-4.1-3.8-4.1-7.4 0-.2.1-.3.3-.3zm14 1.3v1.5c1.6 0 2.6.6 2.6 1.6s-1.1 1.7-2.9 1.8c-.3.6-.7 1.1-1.1 1.5 2.9-.1 5-1.5 5-3.3 0-1.7-1.5-2.9-3.6-3.1zM3.1 19.4h15.6c-.5 1.5-3.3 2.6-7.8 2.6s-7.3-1.1-7.8-2.6z",
   customLinkedin:
     "M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.5 8h4V23h-4V8zm7.5 0h3.8v2.05h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V23h-4v-7.8c0-1.86-.03-4.25-2.59-4.25-2.59 0-2.99 2.02-2.99 4.11V23h-4V8z",
   customEmail:
     "M2 4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4zm2 .5v.2l8 5.3 8-5.3v-.2H4zm16 2.6l-7.45 4.93a1 1 0 0 1-1.1 0L4 7.1V19.5h16V7.1z",
 };
+
+// Stack logo colours: each logo in its own brand colour (simple-icons hex),
+// adjusted only when contrast against the tile background is too low.
+const BRAND_OVERRIDES = {
+  // simple-icons has no Java logo (OpenJDK's Duke is used otherwise); use the Java cup in Java orange.
+  customJava: "E76F00",
+};
+
+function hexToRgb(hex) {
+  const h = hex.replace("#", "");
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+}
+function rgbToHex(rgb) {
+  return "#" + rgb.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+function relLum(hex) {
+  const c = hexToRgb(hex).map((v) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function contrast(a, b) {
+  const la = relLum(a);
+  const lb = relLum(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+function mix(hex, target, t) {
+  const a = hexToRgb(hex);
+  const b = hexToRgb(target);
+  return rgbToHex(a.map((v, i) => v + (b[i] - v) * t));
+}
+function brandHex(slug) {
+  if (BRAND_OVERRIDES[slug]) return BRAND_OVERRIDES[slug];
+  const icon = simpleIcons[slug];
+  return icon && icon.hex ? icon.hex : null;
+}
+// Keep the brand hue; lighten on dark tiles / darken on light tiles until readable.
+function stackLogoColor(slug, theme) {
+  const hex = brandHex(slug);
+  if (!hex) return theme.text;
+  let color = "#" + hex.toUpperCase();
+  const bg = theme.tileBg;
+  // Near-black / near-white brand marks take the theme's text colour, like the guide's example.
+  const lum = relLum(color);
+  if (theme.name === "dark" && lum < 0.02) return theme.text;
+  if (theme.name === "light" && lum > 0.9) return theme.text;
+  const target = theme.name === "dark" ? "#FFFFFF" : "#000000";
+  const minContrast = 3.0;
+  for (let t = 0.05; contrast(color, bg) < minContrast && t <= 1.0001; t += 0.05) {
+    color = mix("#" + hex.toUpperCase(), target, t);
+  }
+  return color;
+}
 
 function getIconPath(slug) {
   if (CUSTOM_ICONS[slug]) return CUSTOM_ICONS[slug];
@@ -619,7 +675,7 @@ async function renderStack(theme) {
         <rect x="${x}" y="${y}" width="${tileW}" height="${tileH}" rx="12" fill="${theme.tileBg}" stroke="${theme.border}" stroke-width="1"/>
         <rect x="${x + 10}" y="${y + 10}" width="6" height="6" rx="1.5" fill="${theme.squares[3]}" opacity="0.7"/>
         <g transform="translate(${iconX},${iconY}) scale(${(iconSize / 24).toFixed(3)})">
-          <path d="${iconPath}" fill="${theme.text}"/>
+          <path d="${iconPath}" fill="${stackLogoColor(tool.slug, theme)}"/>
         </g>
         <text x="${cx}" y="${y + 84}" text-anchor="middle" font-size="14" font-weight="500" fill="${theme.text}">${esc(tool.name)}</text>
       </g>
