@@ -62,10 +62,10 @@
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/project-godmode-light.svg">
   <img alt="godmode.dev — Terminal-inspired developer portfolio showcasing apps and projects." src="profile/cards/project-godmode-dark.svg" width="49%">
 </picture></a>
-  <a href="https://github.com/hsynpsdmr/mandiraOtomasyonu"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-mandira-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/project-mandira-light.svg">
-  <img alt="mandiraOtomasyonu — Desktop dairy farm management and order tracking automation system." src="profile/cards/project-mandira-dark.svg" width="49%">
+  <a href="https://app.orionplus.com.tr/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-orionplus-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/project-orionplus-light.svg">
+  <img alt="OrionPlus — Cloud ERP platform for retail &amp; business operations (web &amp; mobile)." src="profile/cards/project-orionplus-dark.svg" width="49%">
 </picture></a>
 </p>
 
