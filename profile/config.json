@@ -1,0 +1,172 @@
+{
+  "username": "hsynpsdmr",
+  "headerName": "HUSEYIN",
+  "fullName": "Hüseyin Paşa DEMİR",
+  "role": "Software Developer · Flutter & Mobile · Ankara",
+  "location": "Ankara, Turkey",
+  "website": "godmode.dev",
+  "about": [
+    {
+      "date": "2026",
+      "message": "Software Developer at Barsoft Yazılım (Ankara, 6+ years)"
+    },
+    {
+      "date": "2025",
+      "message": "Building AI-powered mobile apps: Artaist & Facebuilding"
+    },
+    {
+      "date": "2024",
+      "message": "Flutter, Android, .NET, TypeScript & Next.js across mobile and web"
+    },
+    {
+      "date": "2020",
+      "message": "B.Sc. Computer Engineering, İnönü University (2015–2020)"
+    }
+  ],
+  "stack": [
+    {
+      "name": "Flutter",
+      "slug": "siFlutter"
+    },
+    {
+      "name": "Dart",
+      "slug": "siDart"
+    },
+    {
+      "name": "TypeScript",
+      "slug": "siTypescript"
+    },
+    {
+      "name": "Next.js",
+      "slug": "siNextdotjs"
+    },
+    {
+      "name": "React",
+      "slug": "siReact"
+    },
+    {
+      "name": "Node.js",
+      "slug": "siNodedotjs"
+    },
+    {
+      "name": ".NET",
+      "slug": "siDotnet"
+    },
+    {
+      "name": "Java",
+      "slug": "siOpenjdk"
+    },
+    {
+      "name": "Android",
+      "slug": "siAndroid"
+    },
+    {
+      "name": "Firebase",
+      "slug": "siFirebase"
+    },
+    {
+      "name": "PostgreSQL",
+      "slug": "siPostgresql"
+    },
+    {
+      "name": "MySQL",
+      "slug": "siMysql"
+    },
+    {
+      "name": "Unity",
+      "slug": "siUnity"
+    },
+    {
+      "name": "Tailwind",
+      "slug": "siTailwindcss"
+    },
+    {
+      "name": "Docker",
+      "slug": "siDocker"
+    },
+    {
+      "name": "Git",
+      "slug": "siGit"
+    }
+  ],
+  "projects": [
+    {
+      "id": "artaist",
+      "name": "Artaist",
+      "url": "https://artaistapp.com/",
+      "description": "AI-powered mobile app for creative art and visual generation.",
+      "language": "Flutter",
+      "tags": [
+        "AI",
+        "Mobile",
+        "Flutter"
+      ]
+    },
+    {
+      "id": "facebuilding",
+      "name": "Facebuilding",
+      "url": "https://facebuilding.co",
+      "description": "AI-powered mobile app for guided facial fitness and routines.",
+      "language": "Flutter",
+      "tags": [
+        "AI",
+        "Mobile",
+        "Health"
+      ]
+    },
+    {
+      "id": "godmode",
+      "name": "godmode.dev",
+      "url": "https://godmode.dev",
+      "description": "Terminal-inspired developer portfolio showcasing apps and projects.",
+      "language": "TypeScript",
+      "tags": [
+        "Portfolio",
+        "Web",
+        "UI"
+      ]
+    },
+    {
+      "id": "mandira",
+      "name": "mandiraOtomasyonu",
+      "url": "https://github.com/hsynpsdmr/mandiraOtomasyonu",
+      "description": "Desktop dairy farm management and order tracking automation system.",
+      "language": "C#",
+      "tags": [
+        "C#",
+        "MsSQL",
+        "Desktop"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "handle": "@hsynpsdmr",
+      "url": "https://instagram.com/hsynpsdmr",
+      "slug": "siInstagram"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "handle": "@hsynpsdmr",
+      "url": "https://github.com/hsynpsdmr",
+      "slug": "siGithub"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "handle": "in/hsynpsdmr",
+      "url": "https://linkedin.com/in/hsynpsdmr",
+      "slug": "customLinkedin"
+    },
+    {
+      "id": "email",
+      "label": "Email",
+      "handle": "hsynpsdmr@gmail.com",
+      "url": "mailto:hsynpsdmr@gmail.com",
+      "slug": "customEmail"
+    }
+  ]
+}
